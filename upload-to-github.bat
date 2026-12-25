@@ -4,9 +4,14 @@ setlocal enabledelayedexpansion
 
 cd /d "%~dp0"
 
+set "GH_USER=deard0338-cloud"
+set "GH_REPO=Sameer-Setu-OS"
+set "REMOTE_URL=https://%GH_USER%@github.com/%GH_USER%/%GH_REPO%.git"
+
 echo ========================================================
 echo   SAMEER SETU OS - 1-Click GitHub Uploader
-echo   Repo: https://github.com/deard0338-cloud/Sameer-Setu-OS.git
+echo   Account : %GH_USER%
+echo   Repo    : https://github.com/%GH_USER%/%GH_REPO%
 echo ========================================================
 echo.
 
@@ -30,21 +35,15 @@ if not exist ".git" (
     git branch -M main >nul 2>nul
 )
 
-git config user.name >nul 2>nul
-if errorlevel 1 (
-    git config user.name "deard0338-cloud"
-)
-git config user.email >nul 2>nul
-if errorlevel 1 (
-    git config user.email "deard0338-cloud@users.noreply.github.com"
-)
+git config user.name "%GH_USER%"
+git config user.email "%GH_USER%@users.noreply.github.com"
 
-echo [2/5] Setting GitHub remote origin...
+echo [2/5] Setting GitHub remote origin for account %GH_USER%...
 git remote get-url origin >nul 2>nul
 if errorlevel 1 (
-    git remote add origin https://github.com/deard0338-cloud/Sameer-Setu-OS.git
+    git remote add origin "%REMOTE_URL%"
 ) else (
-    git remote set-url origin https://github.com/deard0338-cloud/Sameer-Setu-OS.git
+    git remote set-url origin "%REMOTE_URL%"
 )
 
 echo [3/5] Staging project files (node_modules, dist, .env, *.zip ignored)...
@@ -52,25 +51,29 @@ git add -A
 
 git diff --cached --quiet
 if errorlevel 1 (
-    for /f "tokens=1-3 delims=/.- " %%a in ("%date%") do set TODAY=%%c-%%b-%%a
     set "COMMIT_MSG=Update Sameer Setu OS (%date% %time:~0,5%)"
     echo [4/5] Committing changes...
     git commit -m "!COMMIT_MSG!"
 ) else (
-    echo [4/5] No new file changes to commit. Proceeding to push...
+    echo [4/5] All 70+ files already committed. Proceeding to push...
 )
 
-echo [5/5] Pushing code to GitHub (branch: main)...
-echo (If browser login window opens, sign in to your GitHub account once.)
+echo [5/5] Pushing code to GitHub (account: %GH_USER%, branch: main)...
 echo.
-git push -u origin main
+echo   NOTE: Browser/Login window open hoga — '%GH_USER%' account se Sign In karo.
+echo         (Old account 'arshadali85579-star' automatically skip ho jayega!)
+echo.
+git -c credential.https://github.com.username=%GH_USER% push -u origin main
 
 if errorlevel 1 (
     echo.
-    echo [ERROR] Push failed. Possible reasons:
-    echo   1. GitHub sign-in was cancelled or needs authentication.
-    echo   2. Remote repo already has commits (try: git pull origin main --rebase).
-    echo   3. Internet connection issue.
+    echo ========================================================
+    echo [ERROR] Push fail hua! Upar ka red error padho:
+    echo   - Agar 'Permission denied / 403' aaya:
+    echo       Windows Credential Manager open karo ^> Windows Credentials
+    echo       ^> 'git:https://github.com' delete karo aur ye BAT dubara chalao.
+    echo   - Browser sign-in mein '%GH_USER%' account hi select karna.
+    echo ========================================================
     echo.
     pause
     exit /b 1
@@ -78,11 +81,11 @@ if errorlevel 1 (
 
 echo.
 echo ========================================================
-echo   SUCCESS! Code uploaded to GitHub!
-echo   https://github.com/deard0338-cloud/Sameer-Setu-OS
+echo   SUCCESS! Saari files GitHub pe upload ho gayi hain!
+echo   https://github.com/%GH_USER%/%GH_REPO%
 echo ========================================================
 echo.
-echo   Cloudflare Pages Setup:
+echo   Ab Cloudflare Pages pe live karo:
 echo     Framework preset : Vite
 echo     Build command    : npm run build
 echo     Output directory : dist
